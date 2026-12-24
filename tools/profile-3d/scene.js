@@ -1,4 +1,5 @@
-// Renders one profile image: ?view=hero|ledgerline|codeforge|intervexa|vericore|toolkit|button
+// Renders one profile image:
+// ?view=hero|devgraft|ledgerline|codeforge|intervexa|vericore|truckrouting|freight|toolkit|button
 // &layout=desktop|mobile. render.mjs calls window.frame(t) for t in [0, 1) and captures each frame;
 // every animation here is periodic in t, so the encoded loop has no seam.
 import * as THREE from "three";
@@ -54,7 +55,7 @@ if (VIEW === "hero") {
       <dl class="facts">${list(PROFILE.facts, ([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`)}</dl>
     </section>
     <aside class="legend">
-      <p><b>991</b>automated tests · one cube each</p>
+      <p><b>${LEDGER.reduce((a, s) => a + s.count, 0).toLocaleString("en-US")}</b>automated tests · one cube each</p>
       <ul>
         ${list(LEDGER, (s) => `<li><i style="--c:${s.color}"></i>${s.project} <b>${s.count}</b></li>`)}
         <li class="pulse"><i></i>test run</li>
@@ -63,7 +64,7 @@ if (VIEW === "hero") {
 } else if (PROJECT) {
   const p = PROJECT;
   overlay.innerHTML = `
-    <div class="topbar"><span><b>${p.no}</b> / 04</span></div>
+    <div class="topbar"><span><b>${p.no}</b> / ${String(Object.keys(PROJECTS).length).padStart(2, "0")}</span></div>
     <section class="proj">
       <p class="eyebrow">${p.category}</p>
       <h2>${p.name}</h2>
@@ -251,8 +252,12 @@ if (VIEW !== "button") {
 
   function hero() {
     const total = LEDGER.reduce((a, s) => a + s.count, 0);
-    const COLS = MOBILE ? 31 : 44;
+    // The field keeps the footprint it had at 991 cubes: more cubes means more
+    // columns and a smaller cube, not a wider or deeper field.
+    const WAS = MOBILE ? { cols: 31, rows: 32 } : { cols: 44, rows: 23 };
+    const COLS = Math.max(WAS.cols, Math.round(Math.sqrt((total * WAS.cols) / WAS.rows)));
     const ROWS = Math.ceil(total / COLS);
+    const FIT = Math.min(1, WAS.cols / COLS, WAS.rows / ROWS);
     const P = 1.32;
     const geo = new RoundedBoxGeometry(1, 1, 1, 2, 0.14);
     const glowAttr = new THREE.InstancedBufferAttribute(new Float32Array(total), 1);
@@ -276,6 +281,9 @@ if (VIEW !== "button") {
     };
     const cubes = new THREE.InstancedMesh(geo, material, total);
     cubes.castShadow = cubes.receiveShadow = true;
+    const field = new THREE.Group();
+    field.scale.setScalar(FIT);
+    field.add(cubes);
     const cells = [];
     let i = 0;
     for (const s of LEDGER) {
@@ -287,7 +295,7 @@ if (VIEW !== "button") {
         cubes.setColorAt(i, c);
       }
     }
-    scene.add(cubes);
+    scene.add(field);
     ground(0, MOBILE ? 40 : 46, MOBILE ? 120 : 130);
     lights({ key: [-44, 20, 14], span: 46, keyI: 2.6 });
     const drift = dust(MOBILE ? 160 : 240, [-44, 44, 2, 18, -34, 26]);
@@ -601,6 +609,260 @@ if (VIEW !== "button") {
     };
   }
 
+  /* ---------------------------------------------------------------- Devgraft: six files in, one file out */
+
+  function devgraft() {
+    ground(0, 26, 72);
+    lights({ key: [-12, 22, 14], span: 16 });
+    add(box(23, 0.5, 9, 0.2), mat(C.dark, { roughness: 0.5 }), [0, 0.25, 0]);
+
+    // The 38 always-on pillars, standing behind the whole flow.
+    const pr = rng(31);
+    for (let i = 0; i < 38; i++) {
+      const h = 1.1 + pr() * 1.9;
+      add(box(0.3, h, 0.3, 0.06), mat(i % 7 === 0 ? C.silver : C.graphite, { roughness: 0.4 }), [-9.2 + i * 0.5, 0.5 + h / 2, -3.6]);
+    }
+
+    // Before: the files an agent reads without an index.
+    const beforeMats = [];
+    for (let k = 0; k < 6; k++) {
+      const m = mat(k % 2 ? C.silver : C.white, { roughness: 0.4 });
+      beforeMats.push(m);
+      const slab = add(box(3.1, 0.3, 2.1, 0.07), m, [-7.6, 0.66 + k * 0.42, 0.6]);
+      slab.rotation.y = -0.16 + k * 0.03;
+    }
+    // After: the one file the index returns.
+    const afterMat = mat(C.white, { roughness: 0.28 });
+    const after = add(box(3.1, 0.3, 2.1, 0.07), afterMat, [7.6, 0.66, 0.6]);
+    after.rotation.y = 0.16;
+    const afterGlow = glow(0);
+    add(box(3.16, 0.07, 2.16, 0.03), afterGlow, [7.6, 0.86, 0.6]).rotation.y = 0.16;
+
+    // The core: the gate every request passes through.
+    add(box(3.2, 0.4, 3.2, 0.1), mat(C.graphite), [0, 0.7, 0]);
+    const coreMat = mat(C.white, { roughness: 0.26 });
+    const core = add(box(2.5, 2.5, 2.5, 0.3), coreMat, [0, 2.2, 0]);
+    const seam = add(box(2.58, 0.12, 2.58, 0.04), glow(2.4), [0, 2.2, 0]);
+    const ring = add(new THREE.TorusGeometry(2.3, 0.06, 18, 96), glow(1.6), [0, 2.2, 0]);
+    ring.rotation.x = Math.PI / 2;
+    const corePoint = new THREE.PointLight(ORANGE, 26, 10, 2);
+    core.add(corePoint);
+
+    // One request: big on the way in, small on the way out.
+    const inCurve = new THREE.CatmullRomCurve3([new V(-7.6, 1.9, 0.6), new V(-5, 4.4, 0.4), new V(-2.2, 4.1, 0.2), new V(0, 3.1, 0)]);
+    const outCurve = new THREE.CatmullRomCurve3([new V(0, 3.1, 0), new V(2.2, 4.1, 0.2), new V(5, 4.4, 0.4), new V(7.6, 1.2, 0.6)]);
+    const packet = add(box(1, 1, 1, 0.18), glow(3.4), [0, 0, 0]);
+    const pLight = new THREE.PointLight(ORANGE, 24, 8, 2);
+    packet.add(pLight);
+    const dust1 = dust(80, [-15, 15, 1, 13, -8, 6], 17);
+
+    tag("6 files read · <b>39,930 B</b>", new V(-5.9, 5.0, 0.8));
+    tag("38 pillars, always on", new V(-5.2, 3.2, -3.9));
+    tag("Devgraft", new V(0, 6.1, 0), "tag--accent");
+    const outTag = tag("1 file · <b>5,104 B</b>", new V(7.9, 3.4, 0.8), "tag--left tag--accent");
+    outTag.opacity = (t) => smooth(0.62, 0.68, t) * (1 - smooth(0.93, 0.98, t));
+    const cut = tag("<b>87.2%</b> less context", new V(3.4, 0.5, 2.6), "tag--left");
+    cut.opacity = (t) => smooth(0.68, 0.74, t) * (1 - smooth(0.93, 0.98, t));
+
+    const cam = MOBILE ? aim([-0.5, 9.4, 25.5], [0, 3.2, 0], 34, 0.1) : aim([-0.8, 8.8, 26.5], [0.2, 3.3, 0], 30, 0.1);
+    return (t) => {
+      const inU = smooth(0.06, 0.44, t);
+      const outU = smooth(0.5, 0.86, t);
+      const inside = t > 0.44 && t < 0.5;
+      const p = t < 0.47 ? inCurve.getPointAt(clamp(inU, 0, 1)) : outCurve.getPointAt(clamp(outU, 0, 1));
+      packet.position.copy(p);
+      packet.rotation.set(TAU * t, TAU * t * 1.6, 0);
+      const born = smooth(0.03, 0.08, t) * (1 - smooth(0.88, 0.94, t));
+      const size = t < 0.47 ? 1 : 0.42;
+      packet.scale.setScalar(Math.max(born * size * (inside ? 0.2 : 1), 0.0001));
+      pLight.intensity = 24 * born;
+      // The six stacked files dim as the index answers from one of them.
+      const answered = smooth(0.4, 0.52, t) * (1 - smooth(0.93, 0.98, t));
+      beforeMats.forEach((m, k) => m.color.set(k % 2 ? C.silver : C.white).lerp(new THREE.Color(C.graphite), answered * (k < 5 ? 0.9 : 0)));
+      const lit = smooth(0.58, 0.68, t) * (1 - smooth(0.93, 0.98, t));
+      afterGlow.emissiveIntensity = 1.8 * lit;
+      afterMat.color.set(C.white).lerp(new THREE.Color("#d8bdb1"), lit * 0.45);
+      const pass = Math.exp(-(((t - 0.47) / 0.035) ** 2));
+      seam.material.emissiveIntensity = 1.4 + 3.4 * pass;
+      ring.material.emissiveIntensity = 1 + 2.6 * pass;
+      ring.rotation.z = TAU * t;
+      corePoint.intensity = 14 + 40 * pass;
+      coreMat.color.set(C.white).lerp(new THREE.Color("#f0f0f2"), pass);
+      dust1(t);
+      cam(t);
+    };
+  }
+
+  /* ---------------------------------------------------------------- Truck routing: three routes, one forecast */
+
+  function truckrouting() {
+    ground(0, 28, 76);
+    lights({ key: [-12, 22, 14], span: 18 });
+    const Y = 1.15;
+    const tube = (pts, color, r = 0.12, emissive = null) => {
+      const curve = new THREE.CatmullRomCurve3(pts.map((p) => new V(...p)));
+      const m = emissive ? mat(color, { roughness: 0.3, emissive: ORANGE, emissiveIntensity: emissive }) : mat(color, { roughness: 0.34 });
+      add(new THREE.TubeGeometry(curve, 180, r, 12), m, [0, 0, 0]);
+      return curve;
+    };
+    const A = [-9, Y, 0];
+    const B = [9, Y, 0];
+    // Three truck routes between the same two points.
+    const routes = [
+      { pts: [A, [-5, Y, -3.6], [0, Y, -4.4], [5, Y, -3], B], color: C.graphite, risky: [0.34, 0.52], best: false },
+      { pts: [A, [-4.5, Y, 0.4], [0, Y, 0.9], [4.5, Y, 0.5], B], color: C.silver, risky: [], best: true },
+      { pts: [A, [-5, Y, 3.4], [0, Y, 4.3], [5, Y, 3.2], B], color: C.mid, risky: [0.3, 0.46, 0.68], best: false },
+    ].map((r) => ({ ...r, curve: tube(r.pts, r.color, r.best ? 0.16 : 0.11) }));
+
+    // Checkpoints: a post per stop, orange where the forecast is severe.
+    const severe = [];
+    for (const r of routes) {
+      for (let k = 1; k < 9; k++) {
+        const u = k / 9;
+        const p = r.curve.getPointAt(u);
+        const bad = r.risky.some((x) => Math.abs(x - u) < 0.045);
+        if (bad) severe.push(p.clone());
+        add(box(0.22, 0.9, 0.22, 0.05), bad ? glow(2.4) : mat(r.best ? C.silver : C.graphite), [p.x, Y + 0.45, p.z]);
+        add(box(0.42, 0.1, 0.42, 0.04), bad ? glow(3) : mat(r.best ? C.white : C.mid), [p.x, Y + 0.95, p.z]);
+      }
+    }
+    for (const [x, c] of [[-9, C.white], [9, C.white]]) {
+      add(new THREE.CylinderGeometry(0.62, 0.62, 0.3, 36), mat(C.graphite), [x, Y - 0.3, 0]);
+      add(new THREE.SphereGeometry(0.46, 28, 18), mat(c, { roughness: 0.28 }), [x, Y + 0.3, 0]);
+    }
+
+    // The truck, on the recommended route.
+    const best = routes.find((r) => r.best).curve;
+    const truck = new THREE.Group();
+    scene.add(truck);
+    add(box(1.5, 0.72, 0.86, 0.12), mat(C.white, { roughness: 0.26 }), [0.1, 0.52, 0], truck);
+    add(box(0.68, 0.62, 0.8, 0.12), glow(1.4), [-0.82, 0.47, 0], truck);
+    const truckLight = new THREE.PointLight(ORANGE, 16, 6, 2);
+    truck.add(truckLight);
+
+    // The 49-hour heatmap, standing behind the corridor, with the slider sweeping it.
+    const panel = new THREE.Group();
+    panel.position.set(0, 0.1, -10.8);
+    scene.add(panel);
+    add(box(16.4, 4.6, 0.3, 0.1), mat(C.dark, { roughness: 0.6 }), [0, 2.3, -0.25], panel);
+    const tiles = [];
+    const hr = rng(23);
+    for (let c = 0; c < 24; c++)
+      for (let row = 0; row < 5; row++) {
+        const m = glow(0);
+        m.color.set(C.graphite);
+        const mesh = add(box(0.58, 0.68, 0.12, 0.04), m, [-7.6 + c * 0.66, 0.75 + row * 0.82, 0], panel);
+        tiles.push({ m, mesh, c, heat: hr() });
+      }
+    const dust1 = dust(80, [-15, 15, 1, 12, -10, 7], 19);
+
+    tag("Destination", new V(9, Y + 1.5, 0), "tag--left");
+    tag("49-hour forecast heatmap", new V(-3.6, 5.0, -10.8));
+    const far = severe.filter((p) => p.z < -2).sort((a, b) => b.x - a.x)[0] ?? new V(2, Y, -4.4);
+    const near = severe.filter((p) => p.z > 2).sort((a, b) => b.x - a.x)[0] ?? new V(4, Y, 4.4);
+    tag("Severe at this ETA", far.clone().add(new V(0.5, 0.9, 0)), "tag--accent");
+    tag("Checkpoint · forecast at the truck's ETA", near.clone().add(new V(0.7, 0.35, 0.4)), "tag--left");
+    const rec = tag("Recommended · <b>fewest severe miles</b>", (t) => best.getPointAt(clamp(smooth(0.08, 0.86, t), 0, 1)).clone().add(new V(0.4, 1.9, 0)), "tag--left tag--accent");
+    rec.opacity = (t) => smooth(0.56, 0.63, t) * (1 - smooth(0.86, 0.92, t));
+
+    const cam = aim([-1, 12.5, 24], [0, 2.4, -1.6], 32, 0.1);
+    return (t) => {
+      const u = clamp(smooth(0.08, 0.86, t), 0, 1);
+      const p = best.getPointAt(u);
+      truck.position.copy(p);
+      const tangent = best.getTangentAt(u);
+      truck.rotation.y = Math.atan2(tangent.x, tangent.z) - Math.PI / 2;
+      truckLight.intensity = 16;
+      // The slider: one hour of the heatmap lit at a time, in step with the truck.
+      const head = u * 23;
+      for (const tile of tiles) {
+        const d = Math.abs(tile.c - head);
+        const near = Math.exp(-((d / 1.6) ** 2));
+        tile.m.emissiveIntensity = 3.2 * near * tile.heat;
+        tile.m.color.set(C.graphite).lerp(new THREE.Color(C.silver), 0.25 * near);
+        tile.mesh.position.z = 0.1 * near;
+      }
+      dust1(t);
+      cam(t);
+    };
+  }
+
+  /* ---------------------------------------------------------------- Freight: inside the five percent */
+
+  function freight() {
+    ground(0, 28, 76);
+    lights({ key: [-12, 22, 14], span: 16 });
+    const MID = 4.3;
+    const HALF = 0.95;
+    add(box(21, 0.5, 9, 0.2), mat(C.dark, { roughness: 0.5 }), [0, 0.25, 0]);
+
+    // The +/- 5% band around the posted rate.
+    for (const y of [MID - HALF, MID + HALF]) {
+      const bar = add(box(18.4, 0.05, 0.05, 0.02), glow(1.2), [0, y, 0]);
+      bar.castShadow = false;
+    }
+    const band = add(new THREE.PlaneGeometry(18.4, HALF * 2), new THREE.MeshBasicMaterial({ color: ORANGE, transparent: true, opacity: 0.05, side: THREE.DoubleSide, depthWrite: false }), [0, MID, -0.2]);
+    band.castShadow = band.receiveShadow = false;
+
+    // One cube per priced load: 94 of 100 land inside the band.
+    const lr = rng(29);
+    const loads = [];
+    const OUT = new Set([7, 23, 41]);
+    for (let i = 0; i < 100; i++) {
+      const col = i % 50;
+      const row = Math.floor(i / 50);
+      const inside = !OUT.has(col);
+      const x = -8.8 + col * 0.359;
+      const z = -1.1 + row * 2.2;
+      const off = inside ? (lr() - 0.5) * 2 * HALF * 0.78 : (col === 23 ? -1 : 1) * (HALF + 0.55 + lr() * 0.9);
+      const m = inside ? mat(C.white, { roughness: 0.3 }) : mat(C.graphite, { roughness: 0.5 });
+      m.emissive = new THREE.Color(ORANGE);
+      m.emissiveIntensity = 0;
+      const mesh = add(box(0.28, 0.28, 0.28, 0.06), m, [x, MID + off, z]);
+      loads.push({ m, mesh, inside, u: (x + 9) / 18 });
+    }
+
+    // The four walk-forward folds: train on earlier months, test on the next one.
+    const folds = [];
+    for (let k = 0; k < 4; k++) {
+      const x = -6.6 + k * 4.4;
+      const m = mat(C.graphite, { roughness: 0.42 });
+      const slab = add(box(2.4, 1.1, 1.9, 0.12), m, [x, 1.05, -4.6]);
+      const cap = glow(0);
+      add(box(2.46, 0.1, 1.96, 0.04), cap, [x, 1.64, -4.6]);
+      folds.push({ m, cap, slab, x, at: 0.12 + k * 0.2 });
+      tag(["Jul", "Aug", "Sep", "Oct"][k], new V(x, 0.5, -3.5));
+    }
+    const dust1 = dust(80, [-14, 14, 1, 13, -8, 6], 27);
+
+    tag("Posted rate <b>± 5%</b>", new V(-4.6, MID + 2.3, 2.4));
+    tag("Outside the band", new V(3.0, MID + 2.3, -1.1), "tag--left");
+    tag("Train earlier · test the next month", new V(-7.0, 6.2, -6.4));
+    const score = tag("<b>94 of 100</b> inside · $96 vs $155", new V(5.6, 1.1, 2.8), "tag--left tag--accent");
+    score.opacity = (t) => smooth(0.72, 0.8, t) * (1 - smooth(0.94, 0.985, t));
+
+    const cam = aim([-0.5, 9.6, 27], [0, 4.1, -0.8], 30, 0.1);
+    return (t) => {
+      // A scoring pass sweeps the months; each load lights as it is priced.
+      const head = fract(t);
+      for (const l of loads) {
+        const d = Math.abs(head - l.u);
+        const near = Math.exp(-((Math.min(d, 1 - d) / 0.05) ** 2));
+        const keep = l.inside ? 1 : 0.3;
+        l.m.emissiveIntensity = 0.6 * near * keep;
+        l.mesh.scale.setScalar(1 + 0.35 * near * keep);
+      }
+      for (const f of folds) {
+        const on = smooth(f.at, f.at + 0.06, t) * (1 - smooth(0.92, 0.97, t));
+        f.cap.emissiveIntensity = 1.1 * on;
+        f.m.color.set(C.graphite).lerp(new THREE.Color(C.silver), on);
+        f.slab.position.y = 1.05 + 0.14 * on;
+      }
+      dust1(t);
+      cam(t);
+    };
+  }
+
   /* ---------------------------------------------------------------- toolkit: a small block of cubes */
 
   function toolkit() {
@@ -635,7 +897,7 @@ if (VIEW !== "button") {
     };
   }
 
-  const make = { hero, ledgerline, codeforge, intervexa, vericore, toolkit, avatar }[VIEW];
+  const make = { hero, devgraft, ledgerline, codeforge, intervexa, vericore, truckrouting, freight, toolkit, avatar }[VIEW];
   window.__scene = (async () => {
     update = await make();
   })();
