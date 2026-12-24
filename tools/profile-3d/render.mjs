@@ -27,7 +27,7 @@ const CHROME =
     "/usr/bin/google-chrome",
   ].find((p) => fs.existsSync(p));
 
-const PROJECTS = ["ledgerline", "codeforge", "intervexa", "vericore"];
+const PROJECTS = ["devgraft", "ledgerline", "codeforge", "intervexa", "vericore", "truckrouting", "freight"];
 const JOBS = [
   { name: "hero-desktop", view: "hero", layout: "desktop", w: 1600, h: 800, fps: 15, seconds: 6 },
   { name: "hero-mobile", view: "hero", layout: "mobile", w: 1080, h: 1500, fps: 15, seconds: 6 },

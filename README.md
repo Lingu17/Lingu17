@@ -1,9 +1,9 @@
-<!-- Four of the images below are Three.js scenes rendered by tools/profile-3d (npm run render). The rest come from the projects' own repositories. Every number is a documented, passing result in the linked repository. -->
+<!-- Every image is a Three.js scene rendered by tools/profile-3d (npm run render). Every number is a documented, passing result in the linked repository. -->
 
 <a href="https://lingrajportfolio.netlify.app">
 <picture>
   <source media="(max-width: 700px)" srcset="assets/profile/hero-mobile.webp">
-  <img src="assets/profile/hero-desktop.webp" width="100%" alt="Lingraj Malipatil, software engineer working on AI agents and LLM evaluation, Bengaluru. A 3D field of 991 cubes, one for each automated test across Ledgerline (651), Intervexa (199) and Code Forge AI (141), with an orange test run rolling across it.">
+  <img src="assets/profile/hero-desktop.webp" width="100%" alt="Lingraj Malipatil, software engineer working on AI agents and LLM evaluation, Bengaluru. A 3D field of 1,191 cubes, one for each automated test documented across Ledgerline (687), Intervexa (199), Code Forge AI (141), Weather-Aware Truck Routing (73), Vericore (63) and MergeProof (28), with an orange test run rolling across it.">
 </picture>
 </a>
 
@@ -29,7 +29,10 @@ I'm a backend and AI engineer in Bengaluru building LLM agents and proving they 
 ## Selected work
 
 <a href="https://github.com/Lingu17/Devgraft-">
-<img src="https://raw.githubusercontent.com/Lingu17/Devgraft-/main/assets/hero-banner.svg" width="100%" alt="Devgraft: scattered agent output resolving through a rule core into one aligned result.">
+<picture>
+  <source media="(max-width: 700px)" srcset="assets/profile/devgraft-mobile.webp">
+  <img src="assets/profile/devgraft-desktop.webp" width="100%" alt="Devgraft: six files read, one file needed. A stack of six file slabs on the left, a glowing rule core in the middle and a single slab on the right, with the 38 always-on pillars standing behind; a request passes through the core and comes out smaller. 87.2% less context, 7,821 assertions passing, 38 pillars and 19 commands.">
+</picture>
 </a>
 
 **[Install site](https://lingu17.github.io/Devgraft-/) · [Source](https://github.com/Lingu17/Devgraft-)** · MIT · zero runtime dependencies
@@ -43,7 +46,7 @@ A coding agent with no rules quietly weakens a test to make CI pass, re-reads wh
 <a href="https://github.com/Lingu17/ledgerline">
 <picture>
   <source media="(max-width: 700px)" srcset="assets/profile/ledgerline-mobile.webp">
-  <img src="assets/profile/ledgerline-desktop.webp" width="100%" alt="Ledgerline: ask the payer's agent, verify before money moves. A signed answer travels from the payer's agent to Ledgerline's agent through three check rings; once all three pass, the plan changes from a refund to a credit. 651 backend tests in CI, 2,127 payments matched to a reference model, 25 of 25 scripted attacks refused.">
+  <img src="assets/profile/ledgerline-desktop.webp" width="100%" alt="Ledgerline: ask the payer's agent, verify before money moves. A signed answer travels from the payer's agent to Ledgerline's agent through three check rings; once all three pass, the plan changes from a refund to a credit. 651 backend tests and 36 browser tests in CI, 2,127 payments matched to a reference model, 25 of 25 scripted attacks refused with $0 moved.">
 </picture>
 </a>
 
@@ -88,7 +91,7 @@ Two pull requests can each pass their own tests and still break each other. A re
 <a href="https://github.com/Lingu17/Vericore---Evidence-First-Document-Intelligence">
 <picture>
   <source media="(max-width: 700px)" srcset="assets/profile/vericore-mobile.webp">
-  <img src="assets/profile/vericore-desktop.webp" width="100%" alt="Vericore: no passage, no answer. Passages rise from a stack of PDF pages toward a relevance gate; those that qualify light up and attach to the lines of the answer they support, one below the threshold drops before any model call. 53 backend tests, 0 model calls when no passage qualifies.">
+  <img src="assets/profile/vericore-desktop.webp" width="100%" alt="Vericore: no passage, no answer. Passages rise from a stack of PDF pages toward a relevance gate; those that qualify light up and attach to the lines of the answer they support, one below the threshold drops before any model call. 56 backend tests and 7 frontend tests, 0 model calls when no passage qualifies.">
 </picture>
 </a>
 
@@ -101,7 +104,10 @@ Document Q&A where every claim links back to the page behind it. Hybrid retrieva
 <br>
 
 <a href="https://github.com/Lingu17/weather-aware-truck-routing">
-<img src="https://raw.githubusercontent.com/Lingu17/weather-aware-truck-routing/main/docs/screenshots/04-routes-recommended.png" width="100%" alt="Weather-Aware Truck Routing: three truck routes compared on a map, each scored on weather risk and travel time, with the recommended route highlighted.">
+<picture>
+  <source media="(max-width: 700px)" srcset="assets/profile/truckrouting-mobile.webp">
+  <img src="assets/profile/truckrouting-desktop.webp" width="100%" alt="Weather-Aware Truck Routing: three routes, the forecast at each ETA. Three truck routes run between the same two points, checkpoint posts along them turning orange where the forecast is severe, a truck advancing on the recommended route, and a 49-hour forecast heatmap behind with one hour lit at a time. 73 backend tests, 99 security checks, all 6 findings fixed.">
+</picture>
 </a>
 
 **[Source](https://github.com/Lingu17/weather-aware-truck-routing)**
@@ -113,7 +119,10 @@ A route planner that picks the safest way for a loaded truck. It compares three 
 <br>
 
 <a href="https://github.com/Lingu17/freight-rate-prediction">
-<img src="https://raw.githubusercontent.com/Lingu17/freight-rate-prediction/main/scorer_results/candidate_december.png" width="100%" alt="Freight rate prediction: a December chart of predicted versus actual truckload rates produced by the provided scorer.">
+<picture>
+  <source media="(max-width: 700px)" srcset="assets/profile/freight-mobile.webp">
+  <img src="assets/profile/freight-desktop.webp" width="100%" alt="Freight Rate Prediction: priced within 5% on months it never saw. One cube per priced load between the two lines of the ±5% band, six of a hundred falling outside it, over four walk-forward fold blocks labelled July to October. 94.0% of loads within 5%, $96 mean error against $155 for a lane lookup.">
+</picture>
 </a>
 
 **[Source](https://github.com/Lingu17/freight-rate-prediction) · [Walkthrough](https://www.loom.com/share/810daede448543f8bad8c7b415a8b2c9)**
@@ -150,10 +159,8 @@ Predicts the posted rate for a truckload from lane, distance, equipment, weight,
 
 <picture>
   <source media="(max-width: 700px)" srcset="assets/profile/toolkit-mobile.png">
-  <img src="assets/profile/toolkit-desktop.png" width="100%" alt="Toolkit. AI engineering: AI agents, MCP, LLM apps, RAG, embeddings, vector search, hybrid search, prompt engineering, LLM evaluation, rubric design. Languages: Python, TypeScript, JavaScript, SQL, Kotlin. Frameworks: FastAPI, Flask, React, Next.js, Tailwind CSS, Three.js / React Three Fiber, Android with Room and WorkManager. Data and cloud: PostgreSQL, pgvector, SQLite, ChromaDB, Supabase, Docker, Google Cloud. Quality and security: pytest, Playwright, GitHub Actions, CI/CD, OAuth, JWT, row-level security. AI tools: Claude Code, Cursor, OpenAI Codex, Claude API, Gemini, Groq.">
+  <img src="assets/profile/toolkit-desktop.png" width="100%" alt="Toolkit. AI engineering: AI agents, MCP, LLM apps, RAG, embeddings, vector search, hybrid search, prompt engineering, LLM evaluation, rubric design. Machine learning: scikit-learn, LightGBM, XGBoost, CatBoost, pandas, walk-forward validation. Languages: Python, TypeScript, JavaScript, SQL, Kotlin. Frameworks: FastAPI, Flask, Django, React, Next.js, Tailwind CSS, Three.js / React Three Fiber, Android with Room and WorkManager. Data and cloud: PostgreSQL, pgvector, SQLite, SQLite FTS5, ChromaDB, Supabase, Docker, Google Cloud, Cloudflare Workers. Quality and security: pytest, Playwright, GitHub Actions, CI/CD, OAuth, JWT, row-level security. AI tools: Claude Code, Cursor, OpenAI Codex, Claude API, Gemini, Groq.">
 </picture>
-
-<sub>Also in use on the newest projects: Django 6, LightGBM, XGBoost, CatBoost, MapLibre, Valhalla, SQLite FTS5, Cloudflare Workers, Ed25519.</sub>
 
 ## How I work
 
@@ -167,4 +174,4 @@ Predicts the posted rate for a truckload from lane, distance, equipment, weight,
 
 Building with LLM agents, retrieval or evaluation? The [contact form on my portfolio](https://lingrajportfolio.netlify.app/#contact) or [LinkedIn](https://www.linkedin.com/in/lingraj-malipatil-a2735a241/) reaches me.
 
-<sub>Four of the images on this page are Three.js scenes rendered by [`tools/profile-3d`](tools/profile-3d); the rest come from the projects' own repositories. Test counts are the documented, passing results in each project's README.</sub>
+<sub>The images on this page are Three.js scenes rendered by [`tools/profile-3d`](tools/profile-3d). Test counts are the documented, passing results in each project's README.</sub>
